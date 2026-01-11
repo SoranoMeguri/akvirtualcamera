@@ -131,7 +131,7 @@ int AkVCam::MessageServer::run()
     sockaddr_in serverAddress;
     serverAddress.sin_family = AF_INET;
     serverAddress.sin_port = htons(this->d->m_port);
-    serverAddress.sin_addr.s_addr = INADDR_ANY;
+    serverAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
     // Bind the socket
     if (bind(serverSocket,
