@@ -1,0 +1,72 @@
+name: Windows Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+env:
+  DISABLE_CCACHE: 1
+  NJOBS: 4
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    strategy:
+      max-parallel: 10
+      fail-fast: false
+      matrix:
+       include:
+         - compiler: gcc
+    env:
+      COMPILER: ${{ matrix.compiler }}
+    steps:
+    - uses: actions/checkout@v2
+    - name: Install MSYS2 dependencies
+      uses: msys2/setup-msys2@v2
+      with:
+        update: true
+        msystem: mingw64
+        install: >-
+          ccache
+          clang
+          cmake
+          git
+          make
+          pkgconf
+          procps-ng
+          python3
+          unzip
+          mingw-w64-i686-binutils
+          mingw-w64-i686-clang
+          mingw-w64-i686-cmake
+          mingw-w64-i686-gcc
+          mingw-w64-i686-gdb
+          mingw-w64-i686-pkgconf
+          mingw-w64-x86_64-binutils
+          mingw-w64-x86_64-clang
+          mingw-w64-x86_64-cmake
+          mingw-w64-x86_64-gcc
+          mingw-w64-x86_64-gdb
+          mingw-w64-x86_64-pkgconf
+          mingw-w64-x86_64-cppwinrt
+    - name: Install dependencies
+      run: ./ports/ci/windows-msys/install_deps.sh
+    - name: Build
+      env:
+        DAILY_BUILD: 1
+      run: ./ports/ci/windows-msys/build.sh
+    - name: Deploy
+      env:
+        DAILY_BUILD: 1
+      run: ./ports/ci/windows-msys/deploy.sh
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: akvirtualcamera-windows
+        path: packages/windows-gcc/*
